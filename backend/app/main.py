@@ -865,17 +865,12 @@ async def webhook(token: str, request: Request):
                 # FALLBACK: Se ainda não tiver base64, tenta vários endpoints da Evolution
                 if not base64_audio and "audioMessage" in msg_obj:
                     audio_msg = msg_obj["audioMessage"]
+                    # Usar a EVOLUTION_URL configurada no ambiente como prioritária
                     from app.whatsapp_service import get_evolution_base_url
-                    base_url_evolution = get_evolution_base_url()
-                    
-                    # Lista de endpoints para tentar (em ordem de probabilidade)
-                    webhook_server_url = data.get("server_url")
-                    if webhook_server_url:
-                        logger.info(f"DEBUG EVOLUTION - Usando server_url do Webhook: {webhook_server_url}")
-                        base_url_evolution = webhook_server_url.rstrip('/')
-                    else:
-                        from app.whatsapp_service import get_evolution_base_url
-                        base_url_evolution = get_evolution_base_url().rstrip('/')
+                    base_url_evolution = get_evolution_base_url().rstrip('/')
+                    if not base_url_evolution and data.get("server_url"):
+                        base_url_evolution = data.get("server_url").rstrip('/')
+                    logger.info(f"DEBUG EVOLUTION - Usando base_url: {base_url_evolution}")
 
                     webhook_apikey = data.get("apikey")
                     headers = {"apikey": webhook_apikey or os.getenv("EVOLUTION_API_KEY"), "Content-Type": "application/json"}
@@ -958,12 +953,11 @@ async def webhook(token: str, request: Request):
             
             # Se não tiver base64, tenta fazer download via downloadMedia
             if not base64_imagem:
-                webhook_server_url = data.get("server_url")
-                if webhook_server_url:
-                    base_url_evolution = webhook_server_url.rstrip('/')
-                else:
-                    from app.whatsapp_service import get_evolution_base_url
-                    base_url_evolution = get_evolution_base_url().rstrip('/')
+                # Usar a EVOLUTION_URL configurada no ambiente como prioritária
+                from app.whatsapp_service import get_evolution_base_url
+                base_url_evolution = get_evolution_base_url().rstrip('/')
+                if not base_url_evolution and data.get("server_url"):
+                    base_url_evolution = data.get("server_url").rstrip('/')
 
                 webhook_apikey = data.get("apikey")
                 headers = {"apikey": webhook_apikey or os.getenv("EVOLUTION_API_KEY"), "Content-Type": "application/json"}
