@@ -5,6 +5,7 @@ requests
 python-dotenv
 sqlalchemy
 psycopg2-binary
+psycopg[binary]
 httpx
 pytz
 pyjwt
